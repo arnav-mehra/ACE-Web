@@ -62,3 +62,26 @@ test('mate, stalemate, dead positions, 50 moves and threefold repetition', () =>
     assert.equal(play(...cycle).end, 'repetition');
     assert.equal(position().end, '');
 });
+
+test('the four castling bits survive querying and reflect rook moves', () => {
+    assert.equal(position('r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1').rights, 15);
+    assert.equal(play('h1h2', 'a8a7').rights, 6);
+});
+
+for (const version of [1, 2, 3]) {
+    test('V' + version + ' searches both sides before any worker fallback', async () => {
+        const load = (await import('../dist/ace-v' + version + '.mjs')).default;
+        const bot = await load();
+        position();
+        const moves = [];
+        for (let ply = 0; ply < 4; ++ply) {
+            const state = engine.snapshot();
+            const move = version === 3
+                ? bot.bestMove(moves.join(' '), 50)
+                : bot.bestMove(state.pieces, state.white, state.rights, 50);
+            assert(state.legal.includes(move), 'V' + version + ' returned ' + move);
+            moves.push(move);
+            play(move);
+        }
+    });
+}

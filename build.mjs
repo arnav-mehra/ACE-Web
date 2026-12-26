@@ -2,7 +2,9 @@ import { build, context } from 'esbuild';
 import { access, copyFile } from 'node:fs/promises';
 
 // The checked-in engine is ready to serve. Rebuild it with npm run build:engine.
-await Promise.all(['dist/ace.mjs', 'dist/ace.wasm'].map(file => access(file)));
+for (const name of ['ace', 'ace-v1', 'ace-v2', 'ace-v3']) {
+    await Promise.all(['mjs', 'wasm'].map(ext => access('dist/' + name + '.' + ext)));
+}
 await copyFile('index.html', 'dist/index.html');
 const options = {
     entryPoints: { main: 'index.js', worker: 'src/worker.js' },

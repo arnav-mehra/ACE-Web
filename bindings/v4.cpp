@@ -32,6 +32,7 @@ val state() {
     auto result = val::object();
     result.set("pieces", pieces);
     result.set("white", engine.white_to_move());
+    result.set("rights", unsigned(ctx.rights));
     result.set("checked", checked);
     result.set("legal", end.empty() ? legal : val::array());
     result.set("end", end);
