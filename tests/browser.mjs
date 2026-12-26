@@ -9,6 +9,10 @@ try {
     browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
     const page = await browser.newPage({ viewport: { width: 1280, height: 850 } });
     const errors = [];
+    const modules = new Set();
+    page.on('response', response => {
+        if (response.url().endsWith('.wasm') && response.ok()) modules.add(new URL(response.url()).pathname);
+    });
     page.on('pageerror', e => errors.push(e.message));
     page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()); });
     page.setDefaultTimeout(6000);
@@ -45,12 +49,50 @@ try {
     assert.equal(await square('e2').getAttribute('aria-label'), 'e2, white pawn');
     assert.equal(await page.locator('tbody tr').count(), 0);
 
+    assert.deepEqual([...modules], ['/ace.wasm']);
+    const version = n => page.locator('.versions button').nth(n - 1);
+    assert.equal(await version(4).getAttribute('aria-pressed'), 'true');
     await openGuide();
     if (process.env.SCREENSHOTS) await page.screenshot({ path: '.tools/guide.png' });
     await guide.getByText('Try promising moves first').click();
     await guide.getByText('killer heuristic').waitFor();
     await page.keyboard.press('Escape');
     assert(await guide.isHidden());
+
+    // Each historical engine must actually load, play both colors and survive undo.
+    await page.selectOption('select', '100');
+    for (const n of [1, 2, 3]) {
+        await version(n).click();
+        await status('Your move');
+        assert(modules.has('/ace-v' + n + '.wasm'));
+        assert.equal(await version(n).getAttribute('aria-pressed'), 'true');
+        await page.getByRole('button', { name: 'About ACE' }).click();
+        await page.getByRole('dialog', { name: 'Inside ACE V' + n }).waitFor();
+        await page.getByText('Playing a historical version').waitFor();
+        await page.keyboard.press('Escape');
+        await square('e2').click();
+        await square('e4').click();
+        await page.locator('tbody td:last-child').filter({ hasText: /^[a-h][1-8][a-h][1-8]$/ }).waitFor();
+        await undo.click();
+        await status('Your move');
+        assert(await undo.isDisabled());
+        await reset('Black');
+        await status('Your move');
+        assert.equal(await page.locator('tbody tr').count(), 1);
+        assert.equal(await version(n).getAttribute('aria-pressed'), 'true');
+        await reset('White');
+        await status('Your move');
+    }
+    await square('e2').click();
+    await square('e4').click();
+    await status('Your move');
+    const history = await page.locator('tbody').textContent();
+    await version(4).click();
+    await status('Your move');
+    assert.equal(await page.locator('tbody').textContent(), history);
+    assert.equal(await square('e4').getAttribute('aria-label'), 'e4, white pawn');
+    await undo.click();
+    await status('Your move');
 
     // The main thread must be able to reset while the worker is in search.
     await page.selectOption('select', '3000');
@@ -135,7 +177,7 @@ try {
     await status('Your move');
     assert.equal(await page.locator('tbody tr').count(), 0);
     assert.deepEqual(errors, []);
-    console.log('Worker, both colors, cancellation, undo, checkmate, rematch, guide and mobile layout passed.');
+    console.log('All four WASM engines, switching, both colors, cancellation, undo, checkmate, rematch, guide and mobile layout passed.');
 } finally {
     await browser?.close();
     await server.dispose();

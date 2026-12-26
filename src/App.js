@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faChessKnight, faCode, faStopwatch, faUndo, faTrophy, faHandshake } from '@fortawesome/free-solid-svg-icons';
+import { opponents } from './opponents.js';
 import EngineGuide from './EngineGuide.js';
 import Square, { Piece, names } from './Square.js';
 
@@ -42,6 +43,7 @@ function MoveList({ moves }) {
 
 export default function App() {
     const worker = useRef(null);
+    const [opponent, setOpponent] = useState(opponents[3]);
     const [game, setGame] = useState(null);
     const [moves, setMoves] = useState([]);
     const [white, setWhite] = useState(true);
@@ -61,9 +63,10 @@ export default function App() {
     const lastPlayerMove = moves.length - (playerJustMoved ? 1 : 2);
     const canUndo = game && lastPlayerMove >= 0 && (!busy || game.white !== white);
 
-    function start(asWhite, history = []) {
+    function start(asWhite, history = [], nextOpponent = opponent) {
         worker.current?.terminate();
         worker.current = null;
+        setOpponent(nextOpponent);
         setGame(null);
         setViewBoard(false);
         setWhite(asWhite);
@@ -91,7 +94,7 @@ export default function App() {
                     setBusy(false);
                 }
             };
-            next.postMessage({ type: 'start', moves: history });
+            next.postMessage({ type: 'start', moves: history, version: nextOpponent.version });
         } catch {
             setError('Could not start the chess worker. Start a new game to retry.');
         }
@@ -131,7 +134,7 @@ export default function App() {
         <main>
             <header>
                 <h1><FontAwesomeIcon icon={faChessKnight} /> ACE <span>- A Chess Engine</span></h1>
-                <EngineGuide />
+                <EngineGuide opponent={opponent} />
             </header>
             <div className="layout">
                 <div className="board" aria-label="Chessboard" role="group">
@@ -173,6 +176,21 @@ export default function App() {
                         <strong>{status()}</strong>
                         <span>Playing as {white ? 'White' : 'Black'}</span>
                     </section>
+                    <section className="opponent" aria-label="Choose opponent">
+                        <div><h2>Opponent</h2><span>Est. Elo · 100 ms</span></div>
+                        <div className="versions">
+                            {opponents.map(bot => (
+                                <button key={bot.version} aria-pressed={opponent === bot}
+                                    title={'ACE V' + bot.version + ' · ' + bot.name}
+                                    disabled={busy && game?.white === white && !error}
+                                    onClick={() => {
+                                        if (bot !== opponent) start(white, game?.end ? [] : moves, bot);
+                                    }}>
+                                    V{bot.version}<span>≈{bot.elo}</span>
+                                </button>
+                            ))}
+                        </div>
+                    </section>
                     <MoveList moves={moves} />
                     <section className="controls">
                         <button className="undo" disabled={!canUndo}
@@ -195,8 +213,8 @@ export default function App() {
                 </aside>
             </div>
             <footer>
-                <span>ACE V4 · M4 E208</span>
-                <a href="https://github.com/arnav-mehra/my-chess/tree/main/V4" target="_blank" rel="noreferrer">
+                <span>ACE V{opponent.version} · {opponent.name}</span>
+                <a href={'https://github.com/arnav-mehra/my-chess/tree/main/V' + opponent.version} target="_blank" rel="noreferrer">
                     <FontAwesomeIcon icon={faCode} /> Arnav Mehra
                 </a>
             </footer>

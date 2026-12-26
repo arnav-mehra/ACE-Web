@@ -1,6 +1,6 @@
 # ACE - A Chess Engine
 
-This AI-assisted update runs Arnav Mehra’s C++ V4 engine and embedded M4 E208 evaluator locally. A dedicated module worker owns the engine, including move history. Starting a new game terminates that worker, so a late reply cannot affect the next game. The engine uses 128-bit WebAssembly SIMD and one search thread. There is no server-side search, opening book, or shared memory requirement.
+Play any of Arnav Mehra’s four C++ engines locally. This AI-assisted update defaults to V4 with its M4 E208 evaluator. A dedicated module worker owns the engine, including move history. Starting a new game terminates that worker, so a late reply cannot affect the next game. The engine uses 128-bit WebAssembly SIMD and one search thread. There is no server-side search, opening book, or shared memory requirement.
 
 ## Play locally
 
@@ -8,15 +8,36 @@ With Node 22 and npm, run `npm ci` then `npm start` and open [the local site](ht
 
 Use **Undo move** to take back your last move and ACE’s reply. You can also undo while ACE is thinking or after checkmate. The worker restarts and replays the retained moves, preserving the opening move when you play Black. **View board** dismisses the result card, and **Play again** keeps your color and time setting.
 
-Open **About ACE** to explore the search heuristics, M4 E208 network architecture, training data and learned king placement preferences.
+Select **V1**, **V2**, **V3** or **V4** to switch opponents. Switching during a game keeps the position and restarts any pending search. Switching after the result starts a new game. **About ACE** describes the selected engine, including the M4 E208 network and its training for V4.
+
+## Opponents and estimated ratings
+
+The labels round local native estimates to the nearest 50 Elo. The target was 100 ms per move on an Apple M5 Pro, one search thread per game. Browser speed depends on the device. The labels stay fixed when you change the time setting. These estimates do not measure human Elo or official CCRL performance.
+
+| Version | Evaluation | Site Elo | Games | Wins / draws / losses |
+| --- | --- | ---: | ---: | --- |
+| V1 | Material and piece-square tables | ≈1250 | 96 | 6 / 29 / 61 |
+| V2 | Tapered PeSTO | ≈1200 | 96 | 1 / 27 / 68 |
+| V3 | Classical PeSTO | ≈1650 | 48 | 14 / 6 / 28 |
+| V4 | Neural M4 E208 | ≈2400 | 1000 | 448 / 275 / 277 |
+
+Each start was played in both colors. V1 and V2 each played 48 games against Shallow Blue 2.0.0 (1578), 24 against Berserk 1.2.2 (2114) and 24 against each other. V1 scored 6 wins, 17 draws and 1 loss against V2. V3 played 24 games per reference engine. The V4 result reuses the previous 1,000 confirmation games against Stash 17.0 (2296) and Blunder 7.1.0 (2387), following 500 screening games.
+
+We fitted expected Elo scores with fixed CCRL Blitz anchors, counting draws as half points and fitting V1 and V2 jointly. The estimates were 1247, 1185, 1674 and 2403. V1 and V2 scored only draws and losses against the reference engines. Their absolute ratings and small difference are particularly uncertain. CCRL uses a different time control and the opponents varied in how closely they hit the target.
+
+## Historical engines
+
+The V4 module handles legal moves, game state and adjudication for every version. The worker fetches only the selected historical search module. V1 and V2 get the current board, turn and castling rights. Their original search lacks en passant. V3 replays the game from the start. If a historical engine returns no move or an illegal one, both the site and the native matches use the lexicographically first legal UCI move. V4 never searches on behalf of an older engine.
+
+The adapter in `bindings/classic.cpp` wraps the V1 and V2 fixed-depth searches with iterative deepening and a deadline. V3 runs its timed aspiration loop on the worker thread with cooperative time checks. `bindings/prepare.py` stages the historical headers under the build directory and applies compatibility and safety fixes for compiler errors, dangling board pointers, index ranges and array bounds. The originals stay untouched. These adaptations can affect playing strength.
 
 ## Build
 
-Run `npm run build` to bundle the React UI and worker with esbuild. This uses the prebuilt `dist/ace.mjs` and `dist/ace.wasm` included with the site. Publish the contents of `dist/` together. Serve the module as JavaScript and the WASM as `application/wasm` over HTTP or HTTPS.
+Run `npm run build` to bundle the React UI and worker with esbuild. This uses the four prebuilt pairs of `.mjs` and `.wasm` files in `dist/`. Publish the contents of `dist/` together. Serve the module as JavaScript and the WASM as `application/wasm` over HTTP or HTTPS.
 
-To rebuild the C++ module, put the matching [my-chess revision a640457](https://github.com/arnav-mehra/my-chess/tree/a640457af271900043c040500b31585deb65b288) checkout beside this repository. The build uses the V4 CMake targets, model files and SIMD paths directly. The original V1 sources under `cpp/` and `bindings/SampleBindings.cpp` are historical and excluded from the build.
+To rebuild the C++ modules, put the matching [my-chess revision a640457](https://github.com/arnav-mehra/my-chess/tree/a640457af271900043c040500b31585deb65b288) checkout beside this repository. The build uses the V4 CMake targets, model files and SIMD paths directly. V1–V3 come from the same checkout. The old browser port under `cpp/` and `bindings/SampleBindings.cpp` stays excluded.
 
-Install CMake 3.20+, Ninja and the Emscripten SDK (tested with 7.0.5). Activate the SDK in your shell before running the following commands.
+Install Python 3, CMake 3.20+, Ninja and the Emscripten SDK (tested with 7.0.5). Activate the SDK in your shell before running the following commands.
 
 ```sh
 npm run build:engine
@@ -28,7 +49,7 @@ For a different location, configure once with `emcmake cmake -S . -B build -G Ni
 
 ## Verification
 
-- `npm test` loads the compiled module in Node and checks move generation, search, legal moves, castling, en passant, underpromotions and game endings.
-- `npm run test:browser` tests the built site in Chromium, including both colors, search cancellation, undo, checkmate, rematches, the guide and a mobile viewport. Set `CHROME_PATH` to a local Chromium executable or install the matching browser with `npx playwright-core install chromium`.
+- `npm test` loads all four compiled modules in Node and checks move generation, search, legal moves, castling, en passant, underpromotions and game endings.
+- `npm run test:browser` tests the built site in Chromium, including version switching, both colors, search cancellation, undo, checkmate, rematches, the guide and a mobile viewport. Set `CHROME_PATH` to a local Chromium executable or install the matching browser with `npx playwright-core install chromium`.
 - `npm run test:native` compares 1,000 static scores and 200 depth-5 best moves against V4's native `build/release/tune_probe`. Set `V4_DIR` if the checkout is elsewhere.
 - To inspect SIMD instructions, run `wasm-dis dist/ace.wasm -o build/ace.wat` using the SDK's Binaryen tools. Look for `i8x16.bitmask`, `f32x4.mul` and `f32x4.add`.
