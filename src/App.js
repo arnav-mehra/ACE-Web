@@ -1,15 +1,25 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faChessKnight, faCode, faStopwatch, faUndo } from '@fortawesome/free-solid-svg-icons';
+import { faChessKnight, faCode, faStopwatch, faUndo, faTrophy, faHandshake } from '@fortawesome/free-solid-svg-icons';
 import Square, { Piece, names } from './Square.js';
 
 const files = 'abcdefgh';
 const squares = Array.from({ length: 64 }, (_, i) => files[i % 8] + (8 - Math.floor(i / 8)));
 const initial = 'rnbqkbnrpppppppp................................PPPPPPPPRNBQKBNR';
 const draws = {
-    repetition: 'Draw by repetition', fifty: 'Draw by the 50-move rule',
-    stalemate: 'Stalemate', dead: 'Draw by dead position',
+    repetition: 'Threefold repetition', fifty: '50-move rule',
+    stalemate: 'Stalemate', dead: 'Dead position',
 };
+
+function gameResult(game, white) {
+    if (!game?.end) return null;
+    if (game.end !== 'checkmate') return { title: 'Draw', reason: draws[game.end], score: '½–½' };
+    return {
+        title: game.white === white ? 'ACE wins' : 'You win',
+        reason: 'Checkmate',
+        score: game.white ? '0–1' : '1–0',
+    };
+}
 
 function MoveList({ moves }) {
     const list = useRef(null);
@@ -38,6 +48,8 @@ export default function App() {
     const [error, setError] = useState('');
     const [selected, select] = useState(null);
     const [promotions, setPromotions] = useState([]);
+    const [viewBoard, setViewBoard] = useState(false);
+    const result = gameResult(game, white);
     const moveTime = useRef(500);
     const canPlay = game && !game.end && !busy && !error && game.white === white;
     const board = game?.pieces ?? initial;
@@ -52,6 +64,7 @@ export default function App() {
         worker.current?.terminate();
         worker.current = null;
         setGame(null);
+        setViewBoard(false);
         setWhite(asWhite);
         setMoves(history);
         setError('');
@@ -107,8 +120,7 @@ export default function App() {
     function status() {
         if (error) return error;
         if (!game) return 'Loading engine…';
-        if (game.end === 'checkmate') return game.white === white ? 'Checkmate · ACE wins' : 'Checkmate · You win';
-        if (game.end) return draws[game.end];
+        if (result) return result.title + ' · ' + result.reason;
         if (promotions.length) return 'Choose a piece';
         if (busy) return 'ACE is thinking…';
         return game.checked ? 'Check · Your move' : 'Your move';
@@ -141,6 +153,19 @@ export default function App() {
                                 <Piece piece={white ? move[4].toUpperCase() : move[4]} />
                             </button>)}
                             <button onClick={() => setPromotions([])}>Cancel</button>
+                        </div>
+                    )}
+                    {result && !viewBoard && (
+                        <div className="result" role="group" aria-label="Game over">
+                            <div className="result-card">
+                                <FontAwesomeIcon icon={game.end === 'checkmate' ? faTrophy : faHandshake} />
+                                <strong>{result.title}</strong>
+                                <span>{result.reason} · {result.score}</span>
+                                <div className="sides">
+                                    <button onClick={() => setViewBoard(true)}>View board</button>
+                                    <button onClick={() => start(white)}>Play again</button>
+                                </div>
+                            </div>
                         </div>
                     )}
                 </div>

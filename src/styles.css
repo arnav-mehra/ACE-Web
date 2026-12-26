@@ -69,6 +69,21 @@ button:focus-visible, select:focus-visible { outline: 3px solid #ff942e; outline
 .promotion button { width: 15%; height: 16%; font-size: 8cqw; background: var(--ice); color: var(--ink); }
 .promotion button:last-child { font-size: 3cqw; }
 .promotion button:hover { background: #fff; }
+.result { position: absolute; inset: 0; display: grid; place-items: center; background: #09132170; }
+.result-card {
+    width: min(88%, 340px);
+    display: grid;
+    justify-items: center;
+    padding: min(6cqw, 28px);
+    border-radius: 15px;
+    background: var(--ink);
+    box-shadow: 0 12px 40px #06101c70;
+}
+.result-card svg { font-size: min(9cqw, 42px); color: #f5c454; }
+.result-card strong { font-size: min(9cqw, 38px); margin: 6px 0 2px; letter-spacing: -.03em; }
+.result-card span { color: var(--muted); }
+.result-card .sides { width: 100%; margin-top: min(5cqw, 24px); font-size: 14px; }
+.result-card .sides button:first-child { color: inherit; background: #283b51; }
 aside { display: flex; flex-direction: column; min-height: 0; background: #161f2b; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
 section { padding: 20px; }
 .status { display: grid; gap: 5px; }

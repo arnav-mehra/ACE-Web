@@ -80,6 +80,41 @@ try {
     assert.equal(await page.locator('tbody td').nth(1).textContent(), opening);
     assert.equal(await page.locator('tbody td').last().textContent(), '');
     assert(await undo.isDisabled());
+    // Force only the opening reply ...e5. ACE must find the mate itself.
+    await reset('White');
+    await status('Your move');
+    await page.evaluate(() => {
+        const post = Worker.prototype.postMessage;
+        Worker.prototype.postMessage = function (message, ...args) {
+            if (message.type === 'search') {
+                Worker.prototype.postMessage = post;
+                message = { type: 'move', move: 'e7e5' };
+            }
+            return post.call(this, message, ...args);
+        };
+    });
+    await square('f2').click();
+    await square('f3').click();
+    await page.getByText('e7e5').waitFor();
+    const lose = async () => {
+        await square('g2').click();
+        await square('g4').click();
+        await status('ACE wins · Checkmate');
+        await page.getByText('Checkmate · 0–1').waitFor();
+        await page.getByText('d8h4').waitFor();
+    };
+    await lose();
+    if (process.env.SCREENSHOTS) await page.screenshot({ path: '.tools/mate.png', fullPage: true });
+    await page.getByRole('button', { name: 'View board' }).click();
+    assert(await page.getByLabel('Game over').isHidden());
+    assert(await square('e1').isDisabled());
+    await undo.click();
+    await status('Your move');
+    assert.equal(await page.locator('tbody tr').count(), 1);
+    await lose();
+    await page.getByRole('button', { name: 'Play again' }).click();
+    await status('Your move');
+    assert.equal(await page.locator('tbody tr').count(), 0);
     assert.deepEqual(errors, []);
     console.log('Worker, play as both colors, input lock, cancellation and mobile layout passed.');
 } finally {
