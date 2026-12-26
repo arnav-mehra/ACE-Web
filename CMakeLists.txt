@@ -33,12 +33,13 @@ add_custom_command(OUTPUT "${LEGACY}/prepared"
     COMMAND "${CMAKE_COMMAND}" -E touch "${LEGACY}/prepared"
     DEPENDS bindings/prepare.py bindings/timed_search.hpp ${ARCHIVE_HEADERS}
     VERBATIM)
-add_custom_target(legacy_headers DEPENDS "${LEGACY}/prepared")
+# The staged headers change during the build. Make the stamp a file dependency
+# so Ninja recompiles the adapter in the same invocation that stages them.
+set_source_files_properties(bindings/classic.cpp PROPERTIES OBJECT_DEPENDS "${LEGACY}/prepared")
 add_custom_target(web_engines DEPENDS ace_web)
 foreach(version RANGE 1 3)
     set(target ace-v${version})
     add_executable(${target} bindings/classic.cpp)
-    add_dependencies(${target} legacy_headers)
     add_dependencies(web_engines ${target})
     target_compile_definitions(${target} PRIVATE ACE_VERSION=${version})
     target_compile_features(${target} PRIVATE cxx_std_20)
