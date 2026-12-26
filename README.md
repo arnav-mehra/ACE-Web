@@ -16,26 +16,28 @@ The labels round local native estimates to the nearest 50 Elo. The target was 10
 
 | Version | Evaluation | Site Elo | Games | Wins / draws / losses |
 | --- | --- | ---: | ---: | --- |
-| V1 | Material and piece-square tables | ≈1250 | 96 | 6 / 29 / 61 |
-| V2 | Tapered PeSTO | ≈1200 | 96 | 1 / 27 / 68 |
+| V1 | Material and piece-square tables | ≈1200 | 96 | 1 / 30 / 65 |
+| V2 | Tapered PeSTO | ≈1250 | 96 | 8 / 26 / 62 |
 | V3 | Classical PeSTO | ≈1650 | 48 | 14 / 6 / 28 |
 | V4 | Neural M4 E208 | ≈2400 | 1000 | 448 / 275 / 277 |
 
-Each start was played in both colors. V1 and V2 each played 48 games against Shallow Blue 2.0.0 (1578), 24 against Berserk 1.2.2 (2114) and 24 against each other. V1 scored 6 wins, 17 draws and 1 loss against V2. V3 played 24 games per reference engine. The V4 result reuses the previous 1,000 confirmation games against Stash 17.0 (2296) and Blunder 7.1.0 (2387), following 500 screening games.
+Each start was played in both colors. V1 and V2 each played 48 games against Shallow Blue 2.0.0 (1578), 24 against Berserk 1.2.2 (2114) and 24 against each other. V2 scored 5 wins, 18 draws and 1 loss against V1. V3 played 24 games per reference engine. The V4 result reuses the previous 1,000 confirmation games against Stash 17.0 (2296) and Blunder 7.1.0 (2387), following 500 screening games.
 
-We fitted expected Elo scores with fixed CCRL Blitz anchors, counting draws as half points and fitting V1 and V2 jointly. The estimates were 1247, 1185, 1674 and 2403. V1 and V2 scored only draws and losses against the reference engines. Their absolute ratings and small difference are particularly uncertain. CCRL uses a different time control and the opponents varied in how closely they hit the target.
+We fitted expected Elo scores with fixed CCRL Blitz anchors, counting draws as half points and fitting V1 and V2 jointly. The estimates were 1224.7, 1274.2, 1674 and 2403. V1 and V2 scored few points against the reference engines. Their absolute ratings and small difference are particularly uncertain. CCRL uses a different time control and the opponents varied in how closely they hit the target.
+
+After fixing the sign of V2’s king-capture score, we replayed all 96 of its games with the same starts, colors and 100 ms target. V2 improved from 14½ to 21 points. The joint fit also shifted V1’s estimate because the 24 direct games changed. V1’s other 72 games and the V3 and V4 samples stayed unchanged.
 
 ## Historical engines
 
 The V4 module handles legal moves, game state and adjudication for every version. The worker fetches only the selected historical search module. V1 and V2 get the current board, turn and castling rights. Their original search lacks en passant. V3 replays the game from the start. If a historical engine returns no move or an illegal one, both the site and the native matches use the lexicographically first legal UCI move. V4 never searches on behalf of an older engine.
 
-The adapter in `bindings/classic.cpp` wraps the V1 and V2 fixed-depth searches with iterative deepening and a deadline. V3 runs its timed aspiration loop on the worker thread with cooperative time checks. `bindings/prepare.py` stages the historical headers under the build directory and applies compatibility and safety fixes for compiler errors, dangling board pointers, index ranges and array bounds. The originals stay untouched. These adaptations can affect playing strength.
+The adapter in `bindings/classic.cpp` wraps the V1 and V2 fixed-depth searches with iterative deepening and a deadline. V3 runs its timed aspiration loop on the worker thread with cooperative time checks. `bindings/prepare.py` stages the historical headers under the build directory and applies compatibility and safety fixes for compiler errors, dangling board pointers, index ranges and array bounds. The staging step leaves the source checkout untouched. This build includes the V2 king-capture evaluation fix. These adaptations can affect playing strength.
 
 ## Build
 
 Run `npm run build` to bundle the React UI and worker with esbuild. This uses the four prebuilt pairs of `.mjs` and `.wasm` files in `dist/`. Publish the contents of `dist/` together. Serve the module as JavaScript and the WASM as `application/wasm` over HTTP or HTTPS.
 
-To rebuild the C++ modules, put the matching [my-chess revision a640457](https://github.com/arnav-mehra/my-chess/tree/a640457af271900043c040500b31585deb65b288) checkout beside this repository. The build uses the V4 CMake targets, model files and SIMD paths directly. V1–V3 come from the same checkout. The old browser port under `cpp/` and `bindings/SampleBindings.cpp` stays excluded.
+To rebuild the C++ modules, put the matching [my-chess](https://github.com/arnav-mehra/my-chess) revision `7171f8e7104c56b689837f5d36dfca09a5cc3775` checkout beside this repository. The build uses the V4 CMake targets, model files and SIMD paths directly. V1–V3 come from the same checkout. The old browser port under `cpp/` and `bindings/SampleBindings.cpp` stays excluded.
 
 Install Python 3, CMake 3.20+, Ninja and the Emscripten SDK (tested with 7.0.5). Activate the SDK in your shell before running the following commands.
 
