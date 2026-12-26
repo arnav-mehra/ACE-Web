@@ -47,7 +47,7 @@ export default function EngineGuide({ opponent }) {
                     <p>Arnav Mehra built ACE in C++. V4 and the web upgrade are AI-assisted.
                         Search runs locally in a Web Worker so the board stays responsive.
                         V4 uses WebAssembly SIMD to calculate several values in one instruction.</p>
-                    <a href={'https://github.com/arnav-mehra/my-chess/tree/main/V' + opponent.version}
+                    <a href={'https://github.com/arnav-mehra/ACE/tree/main/V' + opponent.version}
                         target="_blank" rel="noreferrer">
                         <FontAwesomeIcon icon={faCode} /> Explore the engine source ↗
                     </a>

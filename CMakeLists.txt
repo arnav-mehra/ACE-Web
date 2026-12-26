@@ -1,17 +1,17 @@
 cmake_minimum_required(VERSION 3.20)
-project(AceUI LANGUAGES CXX)
+project(ACEWeb LANGUAGES CXX)
 if(NOT EMSCRIPTEN)
     message(FATAL_ERROR "Configure using emcmake cmake")
 endif()
 
-set(V4_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../my-chess/V4" CACHE PATH "ACE V4 source")
-set(MYCHESS_LTO OFF)
+set(V4_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../ACE/V4" CACHE PATH "ACE V4 source")
+set(ACE_LTO OFF)
 set(BUILD_TESTING OFF)
 add_compile_options(-msimd128 -flto -fexceptions)
 add_subdirectory("${V4_DIR}" engine EXCLUDE_FROM_ALL)
 
 add_executable(ace_web bindings/v4.cpp)
-target_link_libraries(ace_web PRIVATE my_chess)
+target_link_libraries(ace_web PRIVATE ace_engine)
 function(configure_web_target target)
     target_link_options(${target} PRIVATE
         -msimd128 -flto -fexceptions -lembind --no-entry

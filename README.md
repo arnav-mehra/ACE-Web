@@ -1,6 +1,6 @@
 # ACE - A Chess Engine
 
-Play any of Arnav Mehra’s four C++ engines locally. This AI-assisted update defaults to V4 with its M4 E208 evaluator. A dedicated module worker owns the engine, including move history. Starting a new game terminates that worker, so a late reply cannot affect the next game. The engine uses 128-bit WebAssembly SIMD and one search thread. There is no server-side search, opening book, or shared memory requirement.
+ACE-Web is the browser version of [ACE - A Chess Engine](https://github.com/arnav-mehra/ACE). Play any of Arnav Mehra’s four C++ engines locally. This AI-assisted update defaults to V4 with its M4 E208 evaluator. A dedicated module worker owns the engine, including move history. Starting a new game terminates that worker, so a late reply cannot affect the next game. The engine uses 128-bit WebAssembly SIMD and one search thread. There is no server-side search, opening book, or shared memory requirement.
 
 ## Play locally
 
@@ -37,7 +37,7 @@ The adapter in `bindings/classic.cpp` wraps the V1 and V2 fixed-depth searches w
 
 Run `npm run build` to bundle the React UI and worker with esbuild. This uses the four prebuilt pairs of `.mjs` and `.wasm` files in `dist/`. Publish the contents of `dist/` together. Serve the module as JavaScript and the WASM as `application/wasm` over HTTP or HTTPS.
 
-To rebuild the C++ modules, put the matching [my-chess](https://github.com/arnav-mehra/my-chess) revision `7171f8e7104c56b689837f5d36dfca09a5cc3775` checkout beside this repository. The build uses the V4 CMake targets, model files and SIMD paths directly. V1–V3 come from the same checkout. The old browser port under `cpp/` and `bindings/SampleBindings.cpp` stays excluded.
+To rebuild the C++ modules, put the matching [ACE](https://github.com/arnav-mehra/ACE) revision `e99b84f64b2b3327ebfae689db4288130c27f6b3` checkout beside this repository so the two folders are named `ACE` and `ACE-Web`. The build uses the V4 CMake targets, model files and SIMD paths directly. V1–V3 come from the same checkout. The old browser port under `cpp/` and `bindings/SampleBindings.cpp` stays excluded.
 
 Install Python 3, CMake 3.20+, Ninja and the Emscripten SDK (tested with 7.0.5). Activate the SDK in your shell before running the following commands.
 

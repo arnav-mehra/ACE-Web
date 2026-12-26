@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import loadEngine from '../dist/ace.mjs';
 
-const root = process.env.V4_DIR || '../my-chess/V4';
+const root = process.env.V4_DIR || '../ACE/V4';
 const csv = readFileSync(root + '/bench/paired/positions.csv', 'utf8');
 const fens = csv.trim().split(/\r?\n/).slice(1).map(line => line.split(',')[3]);
 assert.equal(fens.length, 1000);

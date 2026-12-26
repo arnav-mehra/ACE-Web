@@ -214,7 +214,7 @@ export default function App() {
             </div>
             <footer>
                 <span>ACE V{opponent.version} · {opponent.name}</span>
-                <a href={'https://github.com/arnav-mehra/my-chess/tree/main/V' + opponent.version} target="_blank" rel="noreferrer">
+                <a href={'https://github.com/arnav-mehra/ACE/tree/main/V' + opponent.version} target="_blank" rel="noreferrer">
                     <FontAwesomeIcon icon={faCode} /> Arnav Mehra
                 </a>
             </footer>
