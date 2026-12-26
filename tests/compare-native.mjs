@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
-import loadEngine from '../dist/mychess.mjs';
+import loadEngine from '../dist/ace.mjs';
 
 const root = process.env.V4_DIR || '../my-chess/V4';
 const csv = readFileSync(root + '/bench/paired/positions.csv', 'utf8');

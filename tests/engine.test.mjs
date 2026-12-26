@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import loadEngine from '../dist/mychess.mjs';
+import loadEngine from '../dist/ace.mjs';
 
 const engine = await loadEngine();
 function position(fen = 'startpos') {

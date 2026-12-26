@@ -101,17 +101,17 @@ export default function App() {
     function status() {
         if (error) return error;
         if (!game) return 'Loading engine…';
-        if (game.end === 'checkmate') return game.white === white ? 'Checkmate · V4 wins' : 'Checkmate · You win';
+        if (game.end === 'checkmate') return game.white === white ? 'Checkmate · ACE wins' : 'Checkmate · You win';
         if (game.end) return draws[game.end];
         if (promotions.length) return 'Choose a piece';
-        if (busy) return 'V4 is thinking…';
+        if (busy) return 'ACE is thinking…';
         return game.checked ? 'Check · Your move' : 'Your move';
     }
 
     return (
         <main>
             <header>
-                <h1><FontAwesomeIcon icon={faChessKnight} /> MyChess <span>V4</span></h1>
+                <h1><FontAwesomeIcon icon={faChessKnight} /> ACE <span>- A Chess Engine</span></h1>
                 <a href="https://github.com/arnav-mehra/my-chess/tree/main/V4" target="_blank" rel="noreferrer">
                     <FontAwesomeIcon icon={faCode} /> Arnav Mehra
                 </a>
@@ -159,7 +159,7 @@ export default function App() {
                     </section>
                 </aside>
             </div>
-            <footer>MyChess V4 · M4 E208 <span>WebAssembly SIMD</span></footer>
+            <footer>ACE V4 · M4 E208 <span>WebAssembly SIMD</span></footer>
         </main>
     );
 }

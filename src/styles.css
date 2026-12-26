@@ -22,7 +22,7 @@ header, footer { justify-content: space-between; }
 header { margin-bottom: 18px; }
 h1 { margin: 0; font-size: 27px; letter-spacing: -1px; }
 h1 svg, a:hover, h1 span { color: var(--ice); }
-h1 span { font-size: 15px; letter-spacing: 0; background: #213848; padding: 3px 8px; border-radius: 6px; }
+h1 span { font-size: 17px; letter-spacing: 0; font-weight: 550; }
 a { color: var(--muted); text-decoration: none; font-size: 14px; }
 .layout { display: grid; grid-template-columns: minmax(0, var(--board)) minmax(230px, 290px); gap: 24px; }
 .board {
@@ -94,7 +94,9 @@ footer { font-size: 12px; margin-top: 14px; }
     #root { padding: 14px; }
     main { width: min(100%, 590px); }
     h1 { font-size: 22px; gap: 6px; }
+    h1 span { font-size: 13px; }
     header { margin-bottom: 12px; }
+    header a { font-size: 12px; gap: 5px; }
     .layout { grid-template-columns: 1fr; gap: 12px; }
     aside { display: grid; }
     section { padding: 14px; }

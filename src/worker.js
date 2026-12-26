@@ -1,4 +1,4 @@
-import loadEngine from './mychess.mjs';
+import loadEngine from './ace.mjs';
 
 // Each game has its own worker. No WASM state or search runs on the UI thread.
 async function start() {
@@ -21,6 +21,6 @@ async function start() {
 }
 
 start().catch(error => {
-    self.postMessage({ error: 'Could not load V4. Check your connection and WebAssembly SIMD support.' });
+    self.postMessage({ error: 'Could not load ACE. Check your connection and WebAssembly SIMD support.' });
     console.error(error);
 });

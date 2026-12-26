@@ -17,12 +17,14 @@ try {
     const reset = side => page.getByRole('button', { name: side, exact: true }).click();
     await page.goto('http://127.0.0.1:' + port);
     await status('Your move');
+    assert.equal(await page.title(), 'ACE - A Chess Engine');
+    await page.getByRole('heading', { name: 'ACE - A Chess Engine' }).waitFor();
     assert.equal(page.workers().length, 1);
     assert.equal(await page.locator('.square').count(), 64);
     await square('e2').click();
     assert.equal(await page.locator('.target').count(), 2);
     await square('e4').click();
-    await status('V4 is thinking');
+    await status('ACE is thinking');
     assert(await square('e4').isDisabled());
     await status('Your move');
     assert.equal(await page.locator('tbody td').nth(1).textContent(), 'e2e4');
@@ -32,7 +34,7 @@ try {
     // The main thread must be able to reset while the worker is in search.
     await page.selectOption('select', '3000');
     await reset('Black');
-    await status('V4 is thinking');
+    await status('ACE is thinking');
     const start = Date.now();
     await reset('White');
     await status('Your move');

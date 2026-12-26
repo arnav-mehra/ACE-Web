@@ -51,7 +51,7 @@ std::string best_move(int milliseconds, int depth) {
 }
 }
 
-EMSCRIPTEN_BINDINGS(mychess) {
+EMSCRIPTEN_BINDINGS(ace) {
     emscripten::function("setPosition", +[](std::string fen) { return engine.set_position(fen); });
     emscripten::function("play", +[](std::string move) { return engine.play(move); });
     emscripten::function("snapshot", &snapshot);
