@@ -1,64 +1,34 @@
 import React from 'react';
-
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
-    FontAwesomeIcon
-} from '@fortawesome/react-fontawesome';
-import {
-    faChessPawn,
-    faChessKnight,
-    faChessBishop,
-    faChessRook,
-    faChessQueen,
-    faChessKing
+    faChessPawn, faChessKnight, faChessBishop, faChessRook, faChessQueen, faChessKing,
 } from '@fortawesome/free-solid-svg-icons';
 
-const pieceIconMap = {
-    'p': faChessPawn,
-    'n': faChessKnight,
-    'b': faChessBishop, 
-    'r': faChessRook,
-    'q': faChessQueen,
-    'k': faChessKing
+const icons = {
+    p: faChessPawn, n: faChessKnight, b: faChessBishop,
+    r: faChessRook, q: faChessQueen, k: faChessKing,
 };
+export const names = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
 
-const Square = ({
-    sq,
-    piece,
-    isBlackSq,
-    handleSelect,
-    selection,
-    checkedSq
-}) => {
-    const icon = pieceIconMap[piece.toLowerCase()];
-    const iconColor = piece == piece.toUpperCase() ? "#aaaaaa" : "black";
+export function Piece({ piece }) {
+    return <FontAwesomeIcon className={piece === piece.toUpperCase() ? 'white' : 'black'}
+        icon={icons[piece.toLowerCase()]} />;
+}
 
-    return (                                    
-        <div
-            style={{
-                width: "12.5%",
-                padding: "6.25% 0",
-                height: 0,
-                backgroundColor: (
-                    checkedSq == sq ? "#ae0009"
-                        : isBlackSq ? "#94e5ff"
-                        : "white"
-                ),
-                fontSize: selection == sq ? "25px" : "20px",
-                display: "flex",
-                justifyContent: "center",
-                alignItems: "center"
-            }}
-            onClick={() => handleSelect(sq)}
-        >
-            {piece != " " &&
-                <FontAwesomeIcon
-                    icon={icon}
-                    color={iconColor}
-                    size={'3x'}
-                />
-            }
-        </div>
+export default function Square({ square, piece, index, last, selected, target, check, disabled, onClick }) {
+    const row = Math.floor(index / 8);
+    const col = index % 8;
+    const empty = piece === '.';
+    const color = piece === piece.toUpperCase() ? 'white' : 'black';
+    const label = empty ? 'empty' : color + ' ' + names[piece.toLowerCase()];
+    const style = ['square', (row + col) % 2 && 'blue', last && 'last', selected && 'selected',
+        target && (empty ? 'target' : 'capture'), check && 'check'].filter(Boolean).join(' ');
+    return (
+        <button className={style} data-square={square} aria-label={square + ', ' + label}
+            disabled={disabled} onClick={onClick} aria-pressed={selected}>
+            {col === 0 && <span className="rank">{square[1]}</span>}
+            {row === 7 && <span className="file">{square[0]}</span>}
+            {!empty && <Piece piece={piece} />}
+        </button>
     );
-};
-
-export default Square;
+}
