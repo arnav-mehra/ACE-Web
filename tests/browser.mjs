@@ -16,6 +16,12 @@ try {
     const status = text => page.getByRole('status').getByText(text).waitFor();
     const reset = side => page.getByRole('button', { name: side, exact: true }).click();
     const undo = page.getByRole('button', { name: 'Undo move' });
+    const guide = page.getByRole('dialog', { name: 'Inside ACE V4' });
+    const openGuide = async () => {
+        await page.getByRole('button', { name: 'About ACE' }).click();
+        await guide.waitFor();
+        assert(await guide.evaluate(el => el.scrollWidth <= el.clientWidth));
+    };
     await page.goto('http://127.0.0.1:' + port);
     await status('Your move');
     assert.equal(await page.title(), 'ACE - A Chess Engine');
@@ -38,6 +44,13 @@ try {
     assert(await undo.isDisabled());
     assert.equal(await square('e2').getAttribute('aria-label'), 'e2, white pawn');
     assert.equal(await page.locator('tbody tr').count(), 0);
+
+    await openGuide();
+    if (process.env.SCREENSHOTS) await page.screenshot({ path: '.tools/guide.png' });
+    await guide.getByText('Try promising moves first').click();
+    await guide.getByText('killer heuristic').waitFor();
+    await page.keyboard.press('Escape');
+    assert(await guide.isHidden());
 
     // The main thread must be able to reset while the worker is in search.
     await page.selectOption('select', '3000');
@@ -68,6 +81,12 @@ try {
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     if (process.env.SCREENSHOTS) await page.screenshot({ path: '.tools/mobile.png', fullPage: true });
     assert(await undo.isDisabled());
+    await openGuide();
+    await guide.getByText('How do 772 inputs become one score?').click();
+    await guide.getByText(/49,737 weights/).scrollIntoViewIfNeeded();
+    if (process.env.SCREENSHOTS) await page.screenshot({ path: '.tools/model.png' });
+    await guide.getByRole('button', { name: 'Close guide' }).click();
+    assert(await guide.isHidden());
     const opening = await page.locator('tbody td').nth(1).textContent();
     await square('e7').click();
     await square('e5').click();
@@ -116,7 +135,7 @@ try {
     await status('Your move');
     assert.equal(await page.locator('tbody tr').count(), 0);
     assert.deepEqual(errors, []);
-    console.log('Worker, play as both colors, input lock, cancellation and mobile layout passed.');
+    console.log('Worker, both colors, cancellation, undo, checkmate, rematch, guide and mobile layout passed.');
 } finally {
     await browser?.close();
     await server.dispose();

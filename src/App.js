@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faChessKnight, faCode, faStopwatch, faUndo, faTrophy, faHandshake } from '@fortawesome/free-solid-svg-icons';
+import EngineGuide from './EngineGuide.js';
 import Square, { Piece, names } from './Square.js';
 
 const files = 'abcdefgh';
@@ -130,9 +131,7 @@ export default function App() {
         <main>
             <header>
                 <h1><FontAwesomeIcon icon={faChessKnight} /> ACE <span>- A Chess Engine</span></h1>
-                <a href="https://github.com/arnav-mehra/my-chess/tree/main/V4" target="_blank" rel="noreferrer">
-                    <FontAwesomeIcon icon={faCode} /> Arnav Mehra
-                </a>
+                <EngineGuide />
             </header>
             <div className="layout">
                 <div className="board" aria-label="Chessboard" role="group">
@@ -195,7 +194,12 @@ export default function App() {
                     </section>
                 </aside>
             </div>
-            <footer>ACE V4 · M4 E208 <span>WebAssembly SIMD</span></footer>
+            <footer>
+                <span>ACE V4 · M4 E208</span>
+                <a href="https://github.com/arnav-mehra/my-chess/tree/main/V4" target="_blank" rel="noreferrer">
+                    <FontAwesomeIcon icon={faCode} /> Arnav Mehra
+                </a>
+            </footer>
         </main>
     );
 }
