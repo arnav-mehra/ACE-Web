@@ -83,6 +83,18 @@ th { font-size: 12px; font-weight: 500; position: sticky; top: 0; background: #1
 td { font: 14px ui-monospace, monospace; }
 tr:nth-child(even) { background: #ffffff05; }
 td:first-child, th:first-child { padding-left: 20px; width: 24%; }
+.undo {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 14px;
+    background: #243446;
+    border-radius: 7px;
+    font-size: 14px;
+    font-weight: 600;
+}
+.undo svg { color: var(--ice); margin-right: 5px; }
+.undo:hover:enabled { background: #304760; }
+.undo:disabled { cursor: default; opacity: .55; }
 label svg { color: var(--ice); }
 select { margin-left: auto; background: #243446; padding: 7px; border-radius: 6px; }
 h2 { font-size: 12px; letter-spacing: .09em; text-transform: uppercase; margin: 22px 0 10px; }

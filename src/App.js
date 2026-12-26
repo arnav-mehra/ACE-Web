@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faChessKnight, faCode, faStopwatch } from '@fortawesome/free-solid-svg-icons';
+import { faChessKnight, faCode, faStopwatch, faUndo } from '@fortawesome/free-solid-svg-icons';
 import Square, { Piece, names } from './Square.js';
 
 const files = 'abcdefgh';
@@ -43,12 +43,17 @@ export default function App() {
     const board = game?.pieces ?? initial;
     const last = moves.at(-1) || '';
 
-    function start(asWhite) {
+    // White played the even indices, Black the odd ones.
+    const playerJustMoved = (moves.length % 2 === 1) === white;
+    const lastPlayerMove = moves.length - (playerJustMoved ? 1 : 2);
+    const canUndo = game && lastPlayerMove >= 0 && (!busy || game.white !== white);
+
+    function start(asWhite, history = []) {
         worker.current?.terminate();
         worker.current = null;
         setGame(null);
         setWhite(asWhite);
-        setMoves([]);
+        setMoves(history);
         setError('');
         select(null);
         setPromotions([]);
@@ -72,6 +77,7 @@ export default function App() {
                     setBusy(false);
                 }
             };
+            next.postMessage({ type: 'start', moves: history });
         } catch {
             setError('Could not start the chess worker. Start a new game to retry.');
         }
@@ -145,6 +151,11 @@ export default function App() {
                     </section>
                     <MoveList moves={moves} />
                     <section className="controls">
+                        <button className="undo" disabled={!canUndo}
+                            title="Take back your last move and any reply from ACE"
+                            onClick={() => start(white, moves.slice(0, lastPlayerMove))}>
+                            <FontAwesomeIcon icon={faUndo} /> Undo move
+                        </button>
                         <label><FontAwesomeIcon icon={faStopwatch} /> Engine time
                             <select defaultValue="500" onChange={event => { moveTime.current = Number(event.target.value); }}>
                                 <option value="100">0.1 sec</option><option value="500">0.5 sec</option>
