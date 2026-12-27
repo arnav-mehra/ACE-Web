@@ -181,12 +181,12 @@ export default function App() {
                         <div className="versions">
                             {opponents.map(bot => (
                                 <button key={bot.version} aria-pressed={opponent === bot}
-                                    title={'ACE V' + bot.version + ' · ' + bot.name}
+                                    title={'ACE ' + bot.label + ' · ' + bot.name}
                                     disabled={busy && game?.white === white && !error}
                                     onClick={() => {
                                         if (bot !== opponent) start(white, game?.end ? [] : moves, bot);
                                     }}>
-                                    V{bot.version}<span>≈{bot.elo}</span>
+                                    {bot.label}<span>≈{bot.elo}</span>
                                 </button>
                             ))}
                         </div>
@@ -213,8 +213,8 @@ export default function App() {
                 </aside>
             </div>
             <footer>
-                <span>ACE V{opponent.version} · {opponent.name}</span>
-                <a href={'https://github.com/arnav-mehra/ACE/tree/main/V' + opponent.version} target="_blank" rel="noreferrer">
+                <span>ACE {opponent.label} · {opponent.name}</span>
+                <a href={opponent.source} target="_blank" rel="noreferrer">
                     <FontAwesomeIcon icon={faCode} /> Arnav Mehra
                 </a>
             </footer>

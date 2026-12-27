@@ -1,6 +1,6 @@
 {
   "name": "ace-web",
-  "version": "4.0.0",
+  "version": "4.1.0",
   "private": true,
   "scripts": {
     "build:engine": "emcmake cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build build --target web_engines --parallel 4",

@@ -20,7 +20,7 @@ try {
     const status = text => page.getByRole('status').getByText(text).waitFor();
     const reset = side => page.getByRole('button', { name: side, exact: true }).click();
     const undo = page.getByRole('button', { name: 'Undo move' });
-    const guide = page.getByRole('dialog', { name: 'Inside ACE V4' });
+    const guide = page.getByRole('dialog', { name: 'Inside ACE V4.1', exact: true });
     const openGuide = async () => {
         await page.getByRole('button', { name: 'About ACE' }).click();
         await guide.waitFor();
@@ -52,7 +52,9 @@ try {
     assert.deepEqual([...modules], ['/ace.wasm']);
     const version = n => page.locator('.versions button').nth(n - 1);
     assert.equal(await version(4).getAttribute('aria-pressed'), 'true');
+    assert.equal(await version(4).textContent(), 'V4.1≈2500');
     await openGuide();
+    assert.match(await guide.locator('.edition').textContent(), /E447 · ≈2500 Elo/);
     if (process.env.SCREENSHOTS) await page.screenshot({ path: '.tools/guide.png' });
     await guide.getByText('Try promising moves first').click();
     await guide.getByText('killer heuristic').waitFor();

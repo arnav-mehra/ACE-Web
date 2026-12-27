@@ -12,7 +12,7 @@ export default function EngineGuide({ opponent }) {
             <dialog key={opponent.version} className="guide" ref={dialog} aria-labelledby="guide-title"
                 onClick={event => { if (event.target === dialog.current) dialog.current.close(); }}>
                 <div className="guide-title">
-                    <h2 id="guide-title">Inside ACE V{opponent.version}</h2>
+                    <h2 id="guide-title">Inside ACE {opponent.label}</h2>
                     <button aria-label="Close guide" onClick={() => dialog.current.close()}>
                         <FontAwesomeIcon icon={faTimes} />
                     </button>
@@ -26,8 +26,9 @@ export default function EngineGuide({ opponent }) {
                             ratings. Each version played both colors from the same starting positions
                             as its opponents, targeting 100 ms per move.</p>
                         <p>V1 and V2 each played 96 games, including 24 against each other.
-                            V3 played 48. V4’s estimate uses 1,000 confirmation games.
-                            The small gap between V1 and V2 is uncertain.</p>
+                            V3 played 48. The small gap between V1 and V2 is uncertain.</p>
+                        <p>V4.1 scored 375 wins, 280 draws and 345 losses against
+                            Blunder and Weiss in 1,000 confirmation games. Its estimate was 2,509 Elo.</p>
                         <p>These are rough engine ratings rounded to the nearest 50. Human ratings
                             use different scales. Your device and time setting affect playing
                             strength, but the labels stay fixed.</p>
@@ -37,7 +38,7 @@ export default function EngineGuide({ opponent }) {
                         <>
                             <p>{opponent.search}</p>
                             <h3>Playing a historical version</h3>
-                            <p>V{opponent.version} searches the position. V4 handles the rules and
+                            <p>{opponent.label} searches the position. V4.1 handles the rules and
                                 checks every move. If the older engine returns an illegal move or
                                 no move, the site plays the first legal move in alphabetical
                                 coordinate order, just as in the rating matches.</p>
@@ -46,8 +47,8 @@ export default function EngineGuide({ opponent }) {
                     <h3>Built for the browser</h3>
                     <p>Arnav Mehra built ACE in C++. V4 and the web upgrade are AI-assisted.
                         Search runs locally in a Web Worker so the board stays responsive.
-                        V4 uses WebAssembly SIMD to calculate several values in one instruction.</p>
-                    <a href={'https://github.com/arnav-mehra/ACE/tree/main/V' + opponent.version}
+                        V4.1 uses WebAssembly SIMD to calculate several values in one instruction.</p>
+                    <a href={opponent.source}
                         target="_blank" rel="noreferrer">
                         <FontAwesomeIcon icon={faCode} /> Explore the engine source ↗
                     </a>
@@ -94,16 +95,17 @@ function NeuralGuide() {
                 <p><b>Static exchange evaluation</b> estimates the material balance of trades
                     on one square. ACE delays losing captures and skips some of them in quiescence.</p>
             </details>
-            <h3>The neural network <small>M4 E208</small></h3>
+            <h3>The neural network <small>E447</small></h3>
             <div className="layers">
                 <span><b>772</b>Inputs</span>→<span><b>64</b>Hidden</span>→<span><b>4</b>Hidden</span>→<span><b>1</b>Score</span>
             </div>
-            <p>The network learned from 3,494,020 pairs of positions scored by ACE’s own
-                depth-four search using the PeSTO evaluator. This version uses the weights
-                from epoch 208. A score of 100 centipawns is worth about one pawn.</p>
+            <p>V4.1 builds on the weights from V4.0. To train it, ACE searched
+                six half-moves deep to score 3,466,760 pairs of training positions.
+                Epoch 447 gave the lowest error on a separate validation set.
+                A score of 100 centipawns is worth about one pawn.</p>
             <details>
-                <summary>What did it learn about the king?</summary>
-                <p>With lots of material left, moving a king from b1 or g1 to the center
+                <summary>What did V4.0 learn about the king?</summary>
+                <p>In the earlier E208 model, moving a king from b1 or g1 to the center with lots of material left
                     cost about <b>111 centipawns</b> on average in matched positions.
                     With little material left, the same change gained about <b>31 centipawns</b>.
                     ACE learned when to bring the king out without an explicit game-phase input.</p>

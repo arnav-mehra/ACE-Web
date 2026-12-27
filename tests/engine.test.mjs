@@ -18,7 +18,7 @@ function play(...moves) {
 test('V4 search leaves the game intact and returns a legal move', () => {
     const initial = position();
     assert.equal(initial.legal.length, 20);
-    assert.equal(engine.evaluate(), 8);
+    assert.equal(engine.evaluate(), 14); // V4.1 E447 starting score in centipawns
     assert(!engine.play('e2e5'));
     const reply = engine.bestMove(100, 40);
     assert.deepEqual(engine.snapshot(), initial);

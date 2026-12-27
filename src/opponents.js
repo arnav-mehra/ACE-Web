@@ -1,4 +1,5 @@
 // Local native estimates rounded to 50 Elo. See README for match results.
+const release = 'v4.1.0';
 export const opponents = [
     {
         version: 1, year: 2021, name: 'Original', elo: 1200,
@@ -16,7 +17,11 @@ export const opponents = [
         search: 'The killer and history heuristics prioritize moves that ruled out earlier lines. Null move pruning tests whether a position is strong enough to skip further analysis even after giving the opponent a free turn.',
     },
     {
-        version: 4, year: 2026, name: 'Neural · M4 E208', elo: 2400,
+        version: 4, year: 2026, name: 'Neural · E447', elo: 2500,
         intro: 'ACE looks ahead at possible moves and replies. A small neural network scores the positions it reaches. Even the opening moves are calculated live.',
     },
-];
+].map(bot => ({
+    ...bot,
+    label: bot.version === 4 ? 'V4.1' : 'V' + bot.version,
+    source: `https://github.com/arnav-mehra/ACE/tree/${release}/V${bot.version}`,
+}));
